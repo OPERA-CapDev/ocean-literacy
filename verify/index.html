@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate verification | OPERA Capacity Development Activities</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Verify the authenticity of a certificate issued by the OPERA Capacity Development Activities (ICMPA UNESCO Chair, CIPMA; Gulf of Guinea Ocean Sciences Summer School, GGOSSS).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F3F7FB;--navy:#00125C;--ink:#10385F;--blue:#1A54EB;--cyan:#00ADDC;--teal:#18BAA8;--gold:#FFCC03;--coral:#FF5C55;--muted:#5B6E90;--line:#D5E1EE;--panel:#E8F2FB}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans","Segoe UI",system-ui,sans-serif;line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:18px 16px}
+  .wrap{max-width:760px;margin:0 auto}
+  header .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 4px}
+  header h1{font-size:22px;margin:0;font-weight:700}
+  header p{margin:6px 0 0;font-size:14px;opacity:.9}
+  main{padding:22px 16px 40px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;text-transform:uppercase}
+  button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+  button:hover{background:#1446c4}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+  .status{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:10px;font-weight:700;font-size:17px;margin-bottom:16px}
+  .ok{background:#E6F7F2;color:#0B6B55;border:1px solid #BFE8DA}
+  .bad{background:#FDECEC;color:#A12F2F;border:1px solid #F5C6C6}
+  .pending{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+  .badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--teal);color:#fff;border-radius:999px;padding:3px 9px;margin-left:auto}
+  dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+  dt{color:var(--muted);font-size:13px}
+  dd{margin:0;font-weight:600}
+  dd.big{font-size:20px;color:var(--navy)}
+  .foot{font-size:12px;color:var(--muted);margin-top:14px}
+  .logos{display:block;max-width:100%;height:auto;margin:12px auto 0}
+  a{color:var(--blue)}
+  @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">OPERA Capacity Development Activities</p>
+    <h1>Certificate verification</h1>
+    <p>Check that a certificate was issued by the OPERA Capacity Development Activities (ICMPA UNESCO Chair, CIPMA · Gulf of Guinea Ocean Sciences Summer School, GGOSSS).</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <form id="f" onsubmit="return go()">
+        <label for="q">Certificate number or verification code</label>
+        <div class="row">
+          <input type="text" id="q" placeholder="e.g. AIA1-INS-001 or AIA1-INS-001-7K3QX" autocomplete="off" spellcheck="false">
+          <button type="submit">Verify</button>
+        </div>
+        <p class="hint">Scan the QR code printed on the certificate, or type the number shown next to "Certificate No.". The verification code is the full text encoded in the QR code.</p>
+      </form>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="card">
+      <p class="foot" style="margin-top:0">Only the facts printed on the certificate are shown here. Entries are added by the OPERA Capacity Development team when a certificate is issued and can be withdrawn if a certificate is revoked. To report a problem or request removal, write to <a href="mailto:contact@ggosss.org">contact@ggosss.org</a>.</p>
+      <p class="foot">OPERA (Ocean Prediction Enhancement in Regions of Africa) is a five year project (2025 to 2029) implemented by Mercator Ocean International with EU funding, ocean component of the ArcX programme.</p>
+      <img class="logos" src="../footer-logos.png" alt="EU, Global Gateway, OceanPrediction DCC, Mercator Ocean International, GGOSSS, Université d'Abomey Calavi, CIPMA UNESCO Chair">
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  const REG='registry.json?v='+Date.now();
+  const q=document.getElementById('q');
+  const out=document.getElementById('result');
+  let registry=null;
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function norm(s){return String(s||'').trim().toUpperCase().replace(/\s+/g,'');}
+  function param(){
+    const u=new URL(location.href);
+    return u.searchParams.get('c')||u.searchParams.get('n')||(location.hash?location.hash.slice(1):'')||'';
+  }
+  function render(entry, byCode, query){
+    if(!entry){
+      out.innerHTML='<div class="card"><div class="status bad">&#10006;&nbsp; No certificate found for <span style="font-family:monospace">'+esc(query)+'</span></div><p class="foot" style="margin:0">Check the number for typos. If the certificate looks genuine but is not listed, contact <a href="mailto:contact@ggosss.org">contact@ggosss.org</a>.</p></div>';
+      return;
+    }
+    const revoked=(entry.status||'valid').toLowerCase()!=='valid';
+    const head=revoked
+      ?'<div class="status bad">&#10006;&nbsp; This certificate has been revoked</div>'
+      :'<div class="status ok">&#10004;&nbsp; Valid certificate'+(byCode?'<span class="badge">verified by code</span>':'')+'</div>';
+    out.innerHTML='<div class="card">'+head+
+      '<dl>'+
+      '<dt>Holder</dt><dd class="big">'+esc(entry.holder)+'</dd>'+
+      '<dt>Certificate</dt><dd>'+esc(entry.certificate)+(entry.role?' &middot; '+esc(entry.role):'')+'</dd>'+
+      '<dt>Activity</dt><dd>'+esc(entry.activity)+'</dd>'+
+      (entry.event?'<dt>Event</dt><dd>'+esc(entry.event)+'</dd>':'')+
+      '<dt>Dates</dt><dd>'+esc(entry.dates)+'</dd>'+
+      '<dt>Certificate No.</dt><dd style="font-family:monospace">'+esc(entry.number)+'</dd>'+
+      '<dt>Issued</dt><dd>'+esc(entry.issued)+'</dd>'+
+      '<dt>Issued by</dt><dd>'+esc(entry.issuer)+'</dd>'+
+      '</dl>'+
+      (byCode?'':'<p class="foot">Matched by certificate number only. For full verification, scan the QR code on the certificate.</p>')+
+      '</div>';
+  }
+  function lookup(raw){
+    const key=norm(raw);
+    if(!key){out.innerHTML='';return;}
+    out.innerHTML='<div class="card"><div class="status pending">Checking&hellip;</div></div>';
+    const run=()=>{
+      let e=registry.find(x=>norm(x.code)===key);
+      if(e){render(e,true,raw);return;}
+      e=registry.find(x=>norm(x.number)===key);
+      render(e||null,false,raw);
+    };
+    if(registry){run();return;}
+    fetch(REG,{cache:'no-store'}).then(r=>r.json()).then(j=>{registry=Array.isArray(j)?j:(j.certificates||[]);run();})
+      .catch(()=>{out.innerHTML='<div class="card"><div class="status bad">Registry unavailable. Please try again later.</div></div>';});
+  }
+  window.go=function(){lookup(q.value);
+    const u=new URL(location.href);u.search='?c='+encodeURIComponent(norm(q.value));history.replaceState(null,'',u);return false;};
+  const p=param();
+  if(p){q.value=p;lookup(p);}
+})();
+</script>
+</body>
+</html>
